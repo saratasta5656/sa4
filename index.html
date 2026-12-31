@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إلى دنيتي — 2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070B19;
+      --bg-nebula: #161026;
+      --star-cyan: #7DD3FC;
+      --pastel-purple: #D8B4FE;
+      --pastel-pink: #F472B6;
+      --ruby-warm: #991B1B;
+      --text-star: #F8FAFC;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text-star);
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .cosmic-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(125, 211, 252, 0.08), transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(216, 180, 254, 0.12), transparent 50%),
+        radial-gradient(circle at 50% 85%, rgba(244, 114, 182, 0.08), transparent 55%),
+        linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-nebula) 55%, #0B0E21 100%);
+      overflow: hidden;
+    }
+
+    .nebula-svg {
+      position: absolute;
+      width: 160vmax;
+      height: 160vmax;
+      top: -30vmax;
+      left: -30vmax;
+      opacity: 0.42;
+      animation: slowSwirl 95s linear infinite;
+      transform-origin: center;
+      pointer-events: none;
+    }
+
+    @keyframes slowSwirl {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.05); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.06;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.42), rgba(22, 16, 38, 0.34));
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.55),
+        inset 0 0 30px rgba(125, 211, 252, 0.06);
+    }
+
+    .star-pulse {
+      animation: starPulse 3.6s ease-in-out infinite;
+    }
+
+    @keyframes starPulse {
+      0%, 100% {
+        transform: scale(1) translateY(0px);
+        filter: drop-shadow(0 0 18px rgba(125, 211, 252, 0.7)) drop-shadow(0 0 42px rgba(216, 180, 254, 0.45));
+      }
+      50% {
+        transform: scale(1.08) translateY(-6px);
+        filter: drop-shadow(0 0 28px rgba(216, 180, 254, 0.9)) drop-shadow(0 0 60px rgba(244, 114, 182, 0.5));
+      }
+    }
+
+    .orbit-ring {
+      animation: orbitSpin 18s linear infinite;
+      transform-origin: center;
+    }
+
+    .orbit-ring-reverse {
+      animation: orbitSpinReverse 26s linear infinite;
+      transform-origin: center;
+    }
+
+    .paused .orbit-ring,
+    .paused .orbit-ring-reverse {
+      animation-play-state: paused;
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes orbitSpinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    .message-line {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .message-line.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .spark {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 50;
+      animation: sparkFly 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes sparkFly {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(0);
+      }
+    }
+
+    .wave-bar {
+      width: 3px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #7DD3FC, #D8B4FE, #F472B6);
+      transition: height 0.14s ease;
+    }
+  </style>
+</head>
+<body class="relative min-h-screen selection:bg-sky-300/20 selection:text-sky-100">
+  <audio id="bg-music" src="music.mp3" loop preload="metadata"></audio>
+
+  <div class="cosmic-bg" aria-hidden="true">
+    <svg class="nebula-svg" viewBox="0 0 1000 1000" fill="none">
+      <defs>
+        <radialGradient id="nebulaGrad1" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.32" />
+          <stop offset="45%" stop-color="#D8B4FE" stop-opacity="0.24" />
+          <stop offset="75%" stop-color="#F472B6" stop-opacity="0.12" />
+          <stop offset="100%" stop-color="#070B19" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="nebulaGrad2" cx="35%" cy="65%" r="45%">
+          <stop offset="0%" stop-color="#991B1B" stop-opacity="0.22" />
+          <stop offset="60%" stop-color="#161026" stop-opacity="0.1" />
+          <stop offset="100%" stop-color="#070B19" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <path d="M500 140C690 140 850 280 860 470C870 670 720 840 520 860C320 880 150 740 140 540C130 350 280 140 500 140Z" fill="url(#nebulaGrad1)" />
+      <path d="M320 260C470 190 680 270 740 450C800 630 670 810 480 790C310 770 210 610 230 450C240 360 270 290 320 260Z" fill="url(#nebulaGrad2)" />
+    </svg>
+  </div>
+  <canvas id="starfield"></canvas>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <section id="intro-screen" class="relative z-10 min-h-screen flex flex-col items-center justify-center px-6 text-center transition-all duration-1000">
+    <button
+      id="star-trigger"
+      type="button"
+      aria-label="المس النجمة لفتح الرسالة"
+      class="group relative flex items-center justify-center w-44 h-44 rounded-full focus:outline-none cursor-pointer"
+    >
+      <span class="absolute inset-0 rounded-full bg-sky-400/15 blur-2xl group-hover:bg-purple-400/25 transition-all duration-700"></span>
+      <span class="absolute inset-5 rounded-full border border-sky-300/25 group-hover:scale-110 transition-transform duration-700"></span>
+      <svg class="w-24 h-24 star-pulse" viewBox="0 0 120 120" fill="none">
+        <defs>
+          <linearGradient id="starFill" x1="20" y1="10" x2="100" y2="110" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F8FAFC" />
+            <stop offset="45%" stop-color="#7DD3FC" />
+            <stop offset="85%" stop-color="#D8B4FE" />
+            <stop offset="100%" stop-color="#F472B6" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M60 10L73.5 42.5L108.5 45.8L81.8 68.7L90 103L60 84.6L30 103L38.2 68.7L11.5 45.8L46.5 42.5L60 10Z"
+          fill="url(#starFill)"
+        />
+        <circle cx="60" cy="60" r="7" fill="#FFFFFF" opacity="0.9" />
+      </svg>
+    </button>
+
+    <p class="mt-8 text-base sm:text-lg font-light tracking-wide text-slate-100/90 max-w-xs leading-relaxed">
+      هناك نجمة تحمل رسالة لك.. المسها لتضيء
+    </p>
+    <span class="mt-3 text-xs text-sky-200/60">اضغط على النجمة لبدء الرحلة</span>
+  </section>
+
+  <main id="main-experience" class="relative z-10 hidden opacity-0 transition-opacity duration-1000 max-w-xl mx-auto px-4 py-8 sm:py-12 space-y-6">
+    <div class="flex items-center justify-between">
+      <button
+        id="back-button"
+        type="button"
+        aria-label="الرجوع إلى شاشة النجمة"
+        class="glass-card inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm text-sky-100 hover:bg-white/10 transition cursor-pointer"
+      >
+        <i data-lucide="arrow-right" class="w-4 h-4 text-sky-300"></i>
+        <span>رجوع</span>
+      </button>
+      <span></span>
+    </div>
+
+    <section id="orbital-player" class="glass-card rounded-3xl p-5 sm:p-6 paused">
+      <div class="flex items-center justify-between gap-4">
+        <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+          <svg class="w-full h-full orbit-ring" viewBox="0 0 100 100" fill="none">
+            <circle cx="50" cy="50" r="44" stroke="rgba(125,211,252,0.35)" stroke-width="1.2" stroke-dasharray="6 8" />
+            <circle cx="50" cy="6" r="3.5" fill="#7DD3FC" />
+          </svg>
+          <svg class="absolute inset-2 w-[calc(100%-16px)] h-[calc(100%-16px)] orbit-ring-reverse" viewBox="0 0 100 100" fill="none">
+            <circle cx="50" cy="50" r="40" stroke="rgba(216,180,254,0.35)" stroke-width="1" stroke-dasharray="3 9" />
+            <circle cx="90" cy="50" r="3" fill="#F472B6" />
+          </svg>
+          <button
+            id="play-toggle"
+            type="button"
+            aria-label="تشغيل أو إيقاف الموسيقى"
+            class="relative z-10 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 border border-sky-200/35 flex items-center justify-center text-sky-100 transition cursor-pointer"
+          >
+            <i id="play-icon" data-lucide="play" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="flex-1 min-w-0 text-right">
+          <div id="waveform" class="h-7 flex items-end gap-1.5" aria-hidden="true"></div>
+          <p id="audio-status" class="mt-2 text-[11px] text-sky-200/60 hidden">اضغط على زر التشغيل لتجربة الصوت</p>
+        </div>
+      </div>
+    </section>
+
+    <article class="glass-card rounded-[2rem] p-5 sm:p-8 space-y-6">
+      <div class="relative rounded-3xl p-[1.5px] bg-gradient-to-br from-sky-300/50 via-purple-300/40 to-pink-400/40 shadow-[0_0_35px_rgba(125,211,252,0.18)]">
+        <svg class="absolute -top-3 -right-3 w-7 h-7 text-sky-300 z-20 pointer-events-none" viewBox="0 0 32 32" fill="none">
+          <path d="M16 3L19 13L29 16L19 19L16 29L13 19L3 16L13 13L16 3Z" stroke="currentColor" stroke-width="1.6" fill="#070B19" />
+        </svg>
+        <svg class="absolute -bottom-3 -left-3 w-6 h-6 text-purple-300 z-20 pointer-events-none" viewBox="0 0 32 32" fill="none">
+          <path d="M16 4L18.5 13.5L28 16L18.5 18.5L16 28L13.5 18.5L4 16L13.5 13.5L16 4Z" stroke="currentColor" stroke-width="1.6" fill="#070B19" />
+        </svg>
+        <svg class="hidden sm:block absolute top-1/2 -left-4 -translate-y-1/2 w-5 h-5 text-pink-300/80 z-20 pointer-events-none" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2V22M2 12H22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+
+        <div class="relative overflow-hidden rounded-[22px] bg-[#0B0E21] aspect-[3/5]">
+          <img src="photo.jpg" alt="صورة الإهداء" class="w-full h-full object-cover object-center" onerror="this.style.display='none'; document.getElementById('photo-fallback').classList.remove('hidden');">
+          <div id="photo-fallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#161026] via-[#0B0E21] to-[#1E1333]">
+            <span class="text-sky-200/80 text-sm">معاينة الصورة (photo.jpg)</span>
+            <span class="mt-1 text-xs text-slate-400">ضع ملف photo.jpg بجانب index.html عند النشر</span>
+          </div>
+          <div class="absolute bottom-3 left-3 px-3.5 py-1.5 rounded-full bg-[#070B19]/75 backdrop-blur-md border border-white/15 text-xs text-slate-100">
+            ليلةٌ تسكنها النجوم ✦
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-5 pt-2 text-slate-100/95">
+        <h1 class="message-line text-2xl sm:text-3xl font-bold text-slate-50 leading-snug" style="font-family: 'Amiri', serif;">
+          إلى دنيتي
+        </h1>
+        <p class="message-line text-sm sm:text-base font-medium text-sky-200/85">
+          الجمعة | 1 يناير 2027
+        </p>
+
+        <p class="message-line text-base sm:text-[17px] leading-8 font-light text-slate-200/90">
+          مرحباً.. وصلتك رسالة تحمل إليك الكثير من الحب ❤️ في أول يوم من عام 2027، تذكر أنك أجمل تفاصيل الحياة وأقربها للقلب، وأن وجودك بجانبي هو أجمل بداية لسنتي الجديدة.
+        </p>
+        <p class="message-line text-base sm:text-[17px] leading-8 font-light text-slate-200/90">
+          إلى من آوت إليه الروح قبل أن تلتقي الأيادي، يا أنيس السنين كلها، ورفيق المواقف حين تضيق بي الدروب، ومأمني الذي إذا مال الزمان بي اعتدل، وإذا ضاق صدري اتسع بك. ها هو عام يمضي، وعام جديد يقبل علينا، وأنا أراك في تفاصيل عمري الصغيرة والكبيرة، في طمأنينة تسكن قلبي بمجرد حضورك، وفي يقين أن الله قد وهبني رفيقًا يعرف قدر المودة، ويصون عهد الأمانة. كأنك الوطن الذي لا يغادر القلب، ولا تبدله الأيام مهما تغيرت، وما تبقى من العمر لا أريده إلا معك، لا أريده أيامًا تعاش فحسب، بل لحظات تحس بك، ونبضًا يلهج بالدعاء لك في كل حين. فكن لي كما أنت دائمًا، سكن الروح، وإجابة الدعاء، وحكايتي التي تزداد جمالًا مع كل عام جديد. أحبك.
+        </p>
+        <p class="message-line text-base sm:text-[17px] leading-8 font-light text-slate-200/90">
+          مع بداية عام جديد، ألقى نفسي أرجع أفكر فيك، وفي كل التفاصيل الصغيرة اللي جمعتنا، وفي الشعور الجميل اللي يجي مع وجودك في حياتي. كأن الأيام مهما طالت، ومهما تغيرت، ما قدرت تغير المكان اللي أخذته بقلبي. وجودك مو مجرد صدفة حلوة مرت علي، ولا مجرد شخص عرفته وسط زحمة هالدنيا، وجودك صار من الأشياء اللي أحمد الله عليها بيني وبين نفسي، وصار من التفاصيل اللي أتمنى ما تتغير مهما تبدلت الظروف.
+        </p>
+        <p class="message-line text-base sm:text-[17px] leading-8 font-light text-slate-200/90">
+          يمكن ما أقول لك كل اللي بداخلي، ويمكن أحيانًا تعجز الكلمات عن وصف شعور أكبر منها، لكن أبيك تعرف إنك شخص مختلف، شخص له أثر ما يشبه أثر أي أحد ثاني. فيه ناس تمر بحياتنا وتترك ذكرى، وفيه ناس تمر وتترك شعور، وفيه ناس وجودها لحاله يصير وطن نرجع له كل ما ضاقت فينا الحياة. وأنت من الناس اللي وجودهم يخلي الأيام ألطف، واللحظات أبقى، والعالم أقل قسوة.
+        </p>
+        <p class="message-line text-base sm:text-[17px] leading-8 font-light text-slate-200/90">
+          يا حبيب هذا العام وكل عام — أنت البداية التي استبشر بها خيرًا، الأمان الذي أركن إليه، الشخص الوحيد الذي أرغب به وأدعو الله أن يبقيك في كل أعوامي. كل عام ونحن معًا، وأنا في ظل رفقتك. كل عام وأنا أحبك أكثر مما كنت أحبك في العام الماضي. كل عام وأنت حبيبي الذي لا يشبهه أحد. هنيئًا بك حياتي حبيبًا للأعوام والسنين.
+        </p>
+        <p class="message-line text-base sm:text-[17px] leading-8 font-light text-slate-200/90">
+          في نهاية ديسمبر وآخر شهر من السنة: أحبك يا اللي ما انخلق الحب إلا لك، وأحبك في نهاية العام وبداياته، أحبك لآخر يوم من عمري. يا أعظم رجال الأرض وأحنهم ❤️❤️❤️❤️❤️
+        </p>
+        <p class="message-line text-base sm:text-[17px] leading-8 font-light text-slate-200/90">
+          عام جديد وكل شخص لديه شمس تشرق في حياته، وأنا شمسي حبيب القلب وملاذ الروح، في حضوره تغيب جميع وجوه الآخرين، وتصير الضحكة سباقة، وروحي طائرة، يراهن على نجاتي ويذكرني بمدى قوتي، يقف خلفي مثل ظلي، شخص لا يغادرني وإن غادرت نفسي، مكسبي من الدنيا أنت. 🥺😢😢
+        </p>
+        <p class="message-line text-base sm:text-[17px] leading-8 font-light text-slate-200/90">
+          في آخر أيام هذا العام كتبت لك جميع ما أشعر به ووجدت أن هناك أسطرًا باقية لا أستطيع التعبير عنها، ولكن كتبت لك كلمات دافئة تجعلك تشعر بالدفء في أيام ديسمبر. أشعر بالامتنان لكل لحظة جمعتني بك، كنت السلام وسط ضجيج الأيام والدفء الذي عوضني عن كل برد سابق ولا زلت ذلك المعطف الدافئ الذي أحبه جدًا. أرجو أن يبقى حبك معي ليضيء أعوامي القادمة كما فعل هذا العام وأعوامي التي انتهت ❤️❣️😢😢😢
+        </p>
+        <p class="message-line text-base sm:text-[17px] leading-8 font-light text-slate-200/90">
+          انتهت السنة وما بين بدايتها ونهايتها كنت أنت الثابت الوحيد، الدفء الذي احتواني، والنبض الذي عاش معي.
+        </p>
+        <p class="message-line text-base sm:text-[17px] leading-8 font-light text-slate-200/90">
+          دخلنا 2027 وأنا أحب نفس الشخص، أغلى شخص دخل حياتي، وأفضل شخص بأيامي وحبيب قلبي ونور الدنيا الحنون وأعز حبيب لي ووحيدي، يا زين الصدف ويا حظي يوم جابك ربي لي وكتب حبك في قلبي، الله لا يحرمني منك والله يجعلك معي بكل عام ❤️❤️❤️❤️❤️
+        </p>
+        <p class="message-line text-base sm:text-[17px] leading-8 font-light text-slate-200/90">
+          إلى شمس عمري، وأجمل ما وهبتني الحياة، أحبك أضعاف ما تألف كلماتي. أنت أحب أقداري، وأعز من سكن قلبي. يا حب حياتي، ليت ديسمبر وكل ما يليه من أعوام يحملني إليك، فأنت الوجهة التي يطمئن عندها قلبي، والنهاية التي لا أتمنى بعدها بداية. ❣️❣️❣️
+        </p>
+        <p class="message-line text-base sm:text-[17px] leading-8 font-light text-slate-200/90">
+          كتبتك في بداية ديسمبر وها أنا أكتبك في آخر شهر من السنة؛ أحبك حب ما مثله على الدنيا، وإنك دايم بقلبي وأنت عيوني وضياي. تدري إنك كل الغلا، وإنك لو تطلب عيوني عطيتك. أنت كل الناس بعيوني ولا حد يجي مكانك. الله لا يحرمني منك يا حبيب الأعوام ❤️❤️❤️❤️❤️
+        </p>
+        <p class="message-line text-base sm:text-[17px] leading-8 font-light text-slate-200/90">
+          أنت حياتي وعمري، ببساطة أنت نصيبي وقدر حياتي، ببقى أحبك وأحبك بكل عام جديد وأدعي ربي يخليك لي، لأنك صدفة غير عن كل الصدف 🥺❣️❣️❣️
+        </p>
+        <p class="message-line text-base sm:text-[17px] leading-8 font-light text-slate-200/90">
+          في ختام ديسمبر، أحبك يا اللي ما انخلق الحب إلا لك، وأحبك في بداية عامي، وأحبك حتى نهاية العمر وللأبد ❤️❤️❤️❤️❤️❤️❤️
+        </p>
+        <p class="message-line text-base sm:text-[17px] leading-8 font-light text-slate-200/90">
+          يا جعل عمري معك تزهر لياليه، ويا جعل قربك عن الدنيا يغنيني، أحبك بشعور ما لقى له تشابيه، وأحب قلب كل ما جيت يهنيني، ما هو غلاك بكلمة أقدر أحكيه، أنت الشعور اللي عجز وصفه سنيني ❤️
+        </p>
+        <p class="message-line text-base sm:text-[17px] leading-8 font-light text-slate-200/90">
+          أحب دايم أشوفك تضحك لأن ضحكتك أروع وأحب ضحكة بحياتي، الضحكة الوحيدة اللي أتبع عمري عشانها، إنها ضماد القلب، ولو يفنى عمري وأنا أتأمل هالضحكة كذا ما أتوب من حبها، أبوس كل ضحكاتك يا جعل ضحكتك من بين الخلق ما تغيب 🥺🥺❣️❣️❣️ ❤️❤️❤️❤️❤️ أحبك يا أحن أعوامي.
+        </p>
+
+        <div class="message-line pt-3 flex items-center justify-end text-sm text-purple-200/80 border-t border-white/10">
+          <span>✦</span>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    lucide.createIcons();
+
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(140, Math.floor((canvas.width * canvas.height) / 9000));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.4,
+        alpha: Math.random(),
+        speed: Math.random() * 0.018 + 0.005,
+        hue: Math.random() > 0.7 ? '#D8B4FE' : Math.random() > 0.4 ? '#7DD3FC' : '#F8FAFC'
+      }));
+    }
+
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const s of stars) {
+        s.alpha += s.speed;
+        const opacity = 0.25 + Math.abs(Math.sin(s.alpha)) * 0.75;
+        ctx.globalAlpha = opacity;
+        ctx.fillStyle = s.hue;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(drawStars);
+    }
+
+    resizeCanvas();
+    drawStars();
+    window.addEventListener('resize', resizeCanvas);
+
+    const waveform = document.getElementById('waveform');
+    const bars = Array.from({ length: 18 }, () => {
+      const el = document.createElement('span');
+      el.className = 'wave-bar';
+      el.style.height = '6px';
+      waveform.appendChild(el);
+      return el;
+    });
+
+    const bgMusic = document.getElementById('bg-music');
+    const audioStatus = document.getElementById('audio-status');
+    let isPlaying = false;
+    let waveTimer = null;
+
+    function updatePlayerUI(playing) {
+      isPlaying = playing;
+      const player = document.getElementById('orbital-player');
+      const icon = document.getElementById('play-icon');
+      if (playing) {
+        player.classList.remove('paused');
+        icon.setAttribute('data-lucide', 'pause');
+        audioStatus.classList.add('hidden');
+        clearInterval(waveTimer);
+        waveTimer = setInterval(() => {
+          bars.forEach((bar, i) => {
+            const h = Math.floor(6 + Math.abs(Math.sin(Date.now() * 0.005 + i * 0.6)) * 22);
+            bar.style.height = `${h}px`;
+          });
+        }, 130);
+      } else {
+        player.classList.add('paused');
+        icon.setAttribute('data-lucide', 'play');
+        clearInterval(waveTimer);
+        bars.forEach((bar) => (bar.style.height = '5px'));
+      }
+      lucide.createIcons();
+    }
+
+    function startAudio() {
+      bgMusic.play().then(() => {
+        updatePlayerUI(true);
+      }).catch(() => {
+        updatePlayerUI(false);
+        audioStatus.classList.remove('hidden');
+      });
+    }
+
+    function stopAudio() {
+      bgMusic.pause();
+      updatePlayerUI(false);
+    }
+
+    bgMusic.addEventListener('play', () => updatePlayerUI(true));
+    bgMusic.addEventListener('pause', () => updatePlayerUI(false));
+    bgMusic.addEventListener('error', () => {
+      updatePlayerUI(false);
+      audioStatus.classList.remove('hidden');
+    });
+
+    document.getElementById('play-toggle').addEventListener('click', () => {
+      if (bgMusic.paused) startAudio();
+      else stopAudio();
+    });
+
+    function spawnSparks(x, y) {
+      const colors = ['#7DD3FC', '#D8B4FE', '#F472B6', '#F8FAFC'];
+      for (let i = 0; i < 28; i++) {
+        const spark = document.createElement('span');
+        spark.className = 'spark';
+        const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.3;
+        const dist = 60 + Math.random() * 140;
+        spark.style.left = `${x}px`;
+        spark.style.top = `${y}px`;
+        spark.style.background = colors[i % colors.length];
+        spark.style.boxShadow = `0 0 10px ${colors[i % colors.length]}`;
+        spark.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        spark.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(spark);
+        setTimeout(() => spark.remove(), 950);
+      }
+    }
+
+    document.getElementById('star-trigger').addEventListener('click', (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      spawnSparks(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+      const intro = document.getElementById('intro-screen');
+      const main = document.getElementById('main-experience');
+
+      intro.style.opacity = '0';
+      intro.style.transform = 'scale(1.06)';
+
+      setTimeout(() => {
+        intro.classList.add('hidden');
+        main.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          main.style.opacity = '1';
+        });
+
+        const lines = document.querySelectorAll('.message-line');
+        lines.forEach((line, idx) => {
+          setTimeout(() => line.classList.add('visible'), 250 + idx * 320);
+        });
+
+        startAudio();
+      }, 650);
+    });
+
+    document.getElementById('back-button').addEventListener('click', () => {
+      const intro = document.getElementById('intro-screen');
+      const main = document.getElementById('main-experience');
+
+      stopAudio();
+      bgMusic.currentTime = 0;
+
+      main.style.opacity = '0';
+      setTimeout(() => {
+        main.classList.add('hidden');
+        intro.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          intro.style.opacity = '1';
+          intro.style.transform = 'scale(1)';
+        });
+
+        document.querySelectorAll('.message-line').forEach((line) => {
+          line.classList.remove('visible');
+        });
+      }, 450);
+    });
+  </script>
+</body>
+</html>
